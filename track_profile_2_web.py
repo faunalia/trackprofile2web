@@ -22,52 +22,47 @@
  ***************************************************************************/
 """
 
-import os
-from shutil import copyfile
 import json
-import tempfile
-import re
 import math
+import os
+import re
 import secrets
+import tempfile
+from shutil import copyfile
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 from urllib.parse import quote
-
-from qgis.PyQt import QtWidgets
-from qgis.PyQt.QtWebEngineWidgets import QWebEngineView
-from qgis.PyQt.QtCore import (
-    QUrl,
-    QFileInfo,
-    QTimer,
-    QObject,
-    QSettings,
-    QTranslator,
-    qVersion,
-    QCoreApplication,
-    pyqtSignal,
-    pyqtSlot
-)
-from qgis.PyQt.QtNetwork import QHostAddress, QTcpServer
-
-from qgis.PyQt.QtGui import QAction, QDesktopServices, QIcon, QImage
-from qgis.PyQt.QtWidgets import (
-    QFileDialog
-)
+from urllib.request import Request, urlopen
 
 from qgis.core import (
     Qgis,
-    QgsWkbTypes,
-    QgsVectorLayer,
-    QgsFeature,
-    QgsJsonUtils,
     QgsCoordinateReferenceSystem,
-    QgsProject,
     QgsCoordinateTransform,
     QgsCsException,
-    QgsVectorFileWriter
+    QgsFeature,
+    QgsJsonUtils,
+    QgsProject,
+    QgsVectorFileWriter,
+    QgsVectorLayer,
+    QgsWkbTypes,
 )
-
 from qgis.gui import QgsMapLayerComboBox, QgsMessageBar
+from qgis.PyQt import QtWidgets
+from qgis.PyQt.QtCore import (
+    QCoreApplication,
+    QFileInfo,
+    QObject,
+    QSettings,
+    QTimer,
+    QTranslator,
+    QUrl,
+    pyqtSignal,
+    pyqtSlot,
+    qVersion,
+)
+from qgis.PyQt.QtGui import QAction, QDesktopServices, QIcon, QImage
+from qgis.PyQt.QtNetwork import QHostAddress, QTcpServer
+from qgis.PyQt.QtWebEngineWidgets import QWebEngineView
+from qgis.PyQt.QtWidgets import QFileDialog
 
 
 def _fetch_mapterhorn_tile(zoom, x, y):
@@ -346,10 +341,10 @@ class PreviewServer(QObject):
 
     def respond(self, socket, status, content_type, body):
         headers = (
-            'HTTP/1.1 {}\r\nContent-Type: {}\r\nContent-Length: {}\r\n'
+            f'HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {len(body)}\r\n'
             'Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\n'
             'X-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n'
-        ).format(status, content_type, len(body)).encode('ascii')
+        ).encode('ascii')
         socket.write(headers + body)
         socket.disconnectFromHost()
 
@@ -427,7 +422,7 @@ class PreviewServer(QObject):
 class TrackProfile2webDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         """Constructor."""
-        super(TrackProfile2webDialog, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle(self.tr("Leaflet Elevation"))
         self.resize(948, 591)
         self.mapview = QWebEngineView(self)
@@ -651,9 +646,9 @@ class TrackProfile2webDialog(QtWidgets.QDialog):
         dir_path = QFileDialog.getExistingDirectory(None, self.tr("Select Directory"))
         if not dir_path:
             return
-        html_name = os.path.join(dir_path, '{}.html'.format(export_name))
+        html_name = os.path.join(dir_path, f'{export_name}.html')
         # remove all spaces from name
-        gjson_name = os.path.join(dir_path, '{}.geojson'.format(export_name))
+        gjson_name = os.path.join(dir_path, f'{export_name}.geojson')
 
         options = QgsVectorFileWriter.SaveVectorOptions()
         options.driverName = 'GeoJSON'
@@ -696,7 +691,7 @@ class TrackProfile2web:
         locale_path = os.path.join(
             self.plugin_dir,
             'i18n',
-            'TrackProfile2web_{}.qm'.format(locale))
+            f'TrackProfile2web_{locale}.qm')
 
         if os.path.exists(locale_path):
             self.translator = QTranslator()
@@ -706,7 +701,7 @@ class TrackProfile2web:
                 QCoreApplication.installTranslator(self.translator)
 
         self.actions = []
-        self.menu = self.tr(u'&Track Profile to Web')
+        self.menu = self.tr('&Track Profile to Web')
         self.first_start = None
 
     def tr(self, message):
@@ -716,7 +711,7 @@ class TrackProfile2web:
     def initGui(self):
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
         icon_path = os.path.join(self.plugin_dir, 'icon.png')
-        action = QAction(QIcon(icon_path), self.tr(u'Tracks Profile To Web'),
+        action = QAction(QIcon(icon_path), self.tr('Tracks Profile To Web'),
                          self.iface.mainWindow())
         action.triggered.connect(self.run)
         self.iface.addToolBarIcon(action)
@@ -728,7 +723,7 @@ class TrackProfile2web:
         """Removes the plugin menu item and icon from QGIS GUI."""
         for action in self.actions:
             self.iface.removePluginWebMenu(
-                self.tr(u'&Track Profile to Web'),
+                self.tr('&Track Profile to Web'),
                 action)
             self.iface.removeToolBarIcon(action)
         if hasattr(self, 'dlg'):

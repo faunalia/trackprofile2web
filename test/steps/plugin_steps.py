@@ -14,7 +14,6 @@ from xmlrpc.server import SimpleXMLRPCRequestHandler, SimpleXMLRPCServer
 
 from behave import given, then, when
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -105,7 +104,7 @@ def upload_package(context):
     env = dict(os.environ, QGIS_UPLOAD_URL=url, QGIS_USERNAME=context.options.username,
                QGIS_PASSWORD=context.options.password)
     context.result = subprocess.run(
-        [sys.executable, "-c", cd_script("Upload to QGIS")], cwd=context.package_dir,
+        [sys.executable, "-c", cd_script("Upload to QGIS")], check=False, cwd=context.package_dir,
         env=env, capture_output=True, text=True, timeout=30
     )
 
@@ -160,7 +159,7 @@ def upload_missing_package(context):
     env = dict(os.environ, QGIS_UPLOAD_URL="https://plugins.qgis.org/plugins/RPC2/",
                QGIS_USERNAME="user", QGIS_PASSWORD="password")
     context.result = subprocess.run(
-        [sys.executable, "-c", cd_script("Upload to QGIS")], cwd=package_dir,
+        [sys.executable, "-c", cd_script("Upload to QGIS")], check=False, cwd=package_dir,
         env=env, capture_output=True, text=True, timeout=30
     )
 
@@ -176,7 +175,7 @@ def upload_without_credentials(context):
     env = dict(os.environ, QGIS_UPLOAD_URL="https://plugins.qgis.org/plugins/RPC2/",
                QGIS_USERNAME="", QGIS_PASSWORD="")
     context.result = subprocess.run(
-        [sys.executable, "-c", cd_script("Upload to QGIS")], cwd=context.tempdir.name,
+        [sys.executable, "-c", cd_script("Upload to QGIS")], check=False, cwd=context.tempdir.name,
         env=env, capture_output=True, text=True, timeout=30
     )
 
@@ -192,7 +191,7 @@ def insecure_upload_url(context):
     env = dict(os.environ, QGIS_UPLOAD_URL="http://example.test/plugins/RPC2/",
                QGIS_USERNAME="user", QGIS_PASSWORD="password")
     context.result = subprocess.run(
-        [sys.executable, "-c", cd_script("Upload to QGIS")], cwd=context.tempdir.name,
+        [sys.executable, "-c", cd_script("Upload to QGIS")], check=False, cwd=context.tempdir.name,
         env=env, capture_output=True, text=True, timeout=30
     )
 
@@ -226,7 +225,7 @@ def build_package(context, tag_style):
     prefix = "v" if tag_style == "prefixed" else ""
     env = dict(os.environ, GITHUB_REF_NAME=prefix + metadata.get("general", "version"))
     context.result = subprocess.run(
-        [sys.executable, "-c", cd_script("Build plugin ZIP")], cwd=context.package_dir,
+        [sys.executable, "-c", cd_script("Build plugin ZIP")], check=False, cwd=context.package_dir,
         env=env, capture_output=True, text=True, timeout=30
     )
     assert context.result.returncode == 0, context.result.stderr
@@ -254,7 +253,7 @@ def check_deployed_plugin(context):
 def build_package_with_wrong_tag(context):
     env = dict(os.environ, GITHUB_REF_NAME="v99999")
     context.result = subprocess.run(
-        [sys.executable, "-c", cd_script("Build plugin ZIP")], cwd=context.package_dir,
+        [sys.executable, "-c", cd_script("Build plugin ZIP")], check=False, cwd=context.package_dir,
         env=env, capture_output=True, text=True, timeout=30
     )
 
